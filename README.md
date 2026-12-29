@@ -1,60 +1,53 @@
 # MCMark
 
-A benchmark for Minecraft mods and modpacks on Forge 1.20.1. MCMark runs the same deterministic workload inside the game every time, for everyone, and gives a comparable score: not a profiler (spark and Observable do that), a benchmark, so players can compare mods and packs and mod developers can compete on performance. Client and server, or either alone; no other mod needed. Mod id `mcmark`, package `net.camacraft.mcmark`.
+A benchmark for Minecraft 1.20.1 mods and modpacks on Forge. It runs the same tests every time and gives a score, so you can compare a modpack with vanilla or with another version of itself.
 
-## Install
+A run takes about five minutes and has eight tests: warm-up, an idle world, chunk generation, many mobs, many items, redstone, flowing water and a rendering (FPS) test. Higher scores are better. About 1,000 is the reference machine with vanilla and MCMark.
 
-The jar in `mods`. Configs: `config/mcmark-common.toml` and `config/mcmark-client.toml`.
+## Running a benchmark
 
-## Features
+1. Click **MCMark** on the title screen, then **Create Benchmark World**.
+2. The world loads and the run starts by itself after about ten seconds. `/mcmark abort` stops it.
+3. At the end you get an overall score, a server score and a client score. The result is saved as JSON in `mcmark/results` in your game folder.
 
-### A run
-1. **MCMark** on the title screen, **Create Benchmark World**: a world with the official seed and settings. The standard run starts by itself a few seconds after loading (`/mcmark abort` cancels it).
-2. About five minutes through eight phases: warmup, idle tick, chunk generation, entity stress, item stress, redstone, fluids and a client render (FPS) test, with a HUD of the progress.
-3. An **overall score** with server and client sub-scores, in chat and as JSON under `<instance>/mcmark/results/`. Higher is better; about 1000 is the reference machine on vanilla plus MCMark. Compare runs on the same machine: a vanilla `baseline`, then your pack.
+Compare results only from the same computer. Run a baseline with vanilla first, then your pack. A different world seed, open menus, other players or a dedicated server are noted in the result, because they make it less comparable.
 
-A dedicated server runs the server phases headless (flagged as such). For automation, `-Dmcmark.autorun=standard|quick` (or the environment variable `MCMARK_AUTORUN`) starts a run shortly after the server starts; the summary goes to the server log.
+A dedicated server can run the server tests on its own: start it with `-Dmcmark.autorun=standard` or `quick`, or set the environment variable `MCMARK_AUTORUN`.
 
-### Fair by design
-- **The workload is code, not config:** seeds, coordinates, counts and measurement windows are constants in `BenchmarkSpec`, versioned as the spec version in every result. A workload change bumps it, and scores across spec versions are never compared.
-- **Deterministic:** the official seed, fixed populations and geometry, seeded random numbers, tick-counted windows, medians rather than means.
-- **Flags:** anything that hurts comparability (the quick suite, another seed, a reused chunk-generation region, non-standard video settings, menus opened during the render test, more than one player, a dedicated server) is recorded; a flagged run is saved but not leaderboard-eligible.
-- **Transparent:** every result embeds an environment fingerprint (OS, CPU, GPU, Java, JVM arguments, video settings), the full mod list with versions and a content hash.
-- **Performance mods detected:** Embeddium, FerriteCore, ModernFix, Canary and the like are recognised and the run classed **PURE** or **OPTIMIZED**; profilers are noted.
-- **The render test on equal terms:** standard video settings (render distance 12, vsync off, uncapped FPS, fancy graphics) are applied for the phase and restored after; your options file is never written.
+## Installation
 
-### The leaderboard (not yet open)
-Results are stored in the upload schema (`docs/SPEC.md`); `/mcmark upload` and the Upload button are implemented (`POST /v1/results`) and off until the site opens (`uploadEnabled`). Nothing leaves your machine until you upload.
-
-## Configuration
-
-| File | Key | Default | What it does |
-| --- | --- | --- | --- |
-| `mcmark-common.toml` | `apiBaseUrl` | the leaderboard's URL | Where results upload to. |
-| | `uploadEnabled` | `false` | Whether uploading is allowed at all. |
-| | `defaultTargetName` | | The label recorded on results (your pack's name). |
-| | `autoStartInBenchmarkWorlds` | `true` | Start a standard run when an official benchmark world loads. |
-| `mcmark-client.toml` | `titleScreenButton` | `true` | The MCMark button on the title screen. |
-| | `showHud` | `true` | The progress HUD during a run. |
-| | `autoApplyStandardVideoSettings` | `true` | Standard video settings during the render phase. |
+MCMark needs Forge 47.3.10 or later. Put the jar in the `mods` folder of the client, the server or both.
 
 ## Commands
 
-Every command asks for operator level 2 (in singleplayer a world with cheats on, as the benchmark world is).
+The commands need operator level 2, which the benchmark world gives you.
 
 | Command | What it does |
-| --- | --- |
-| `/mcmark run [standard\|quick] [mod\|modpack\|baseline]` | Start a run (quick is short and never leaderboard-eligible). |
-| `/mcmark abort` | Stop the run, or cancel the auto-start. |
-| `/mcmark status` · `/mcmark results` | The engine's state; the recent local results. |
-| `/mcmark label <name>` | Name the latest result. |
-| `/mcmark upload` | Upload the latest result (once the leaderboard opens). |
-| `/mcmark mods` · `/mcmark env` | The performance mods detected and the run's class; the environment fingerprint. |
+|---|---|
+| `/mcmark run [standard\|quick] [mod\|modpack\|baseline]` | Starts a run. The quick run is short and less exact. |
+| `/mcmark abort` | Stops the run or the automatic start. |
+| `/mcmark status` | Shows what the benchmark is doing. |
+| `/mcmark results` | Shows the latest results. |
+| `/mcmark label <name>` | Names the latest result, for example after your pack. |
+| `/mcmark mods` | Shows the performance mods it found. |
+| `/mcmark env` | Shows your computer and game details that are saved with the result. |
+| `/mcmark upload` | Uploads the latest result. The leaderboard isn't open yet. |
 
-## Building
+## Configuration
 
-`./gradlew build` (Java 17, Forge 1.20.1); the jar lands in `build/libs`; `./gradlew runClient` starts a dev client. The result schema is `docs/SPEC.md`, the version history `changelog.txt`.
+`config/mcmark-common.toml` and `config/mcmark-client.toml`. Every option is explained in the file. The ones people ask for:
 
-## Licence
+- `defaultTargetName`: the name saved with every result.
+- `autoStartInBenchmarkWorlds`: start a run when a benchmark world loads.
+- `autoApplyStandardVideoSettings` (client): use standard video settings during the FPS test and put yours back afterwards.
+- `showHud`, `titleScreenButton` (client): the progress display and the title screen button.
 
-GPL-3.0 (`LICENSE.txt`).
+## For developers
+
+The tests, scores and the JSON format are described in [docs/SPEC.md](docs/SPEC.md).
+
+You need Java 17. Run `./gradlew build`. The jar is in `build/libs`.
+
+## License
+
+GPL-3.0, see [LICENSE.txt](LICENSE.txt).

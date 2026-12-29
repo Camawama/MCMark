@@ -1,26 +1,16 @@
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+# Changelog
 
 ## [0.1.1] - 2026-11-11
 
 ### Fixed
-- `/mcmark status`, `results`, `mods` and `env` ask for operator level 2, as `run`, `abort`, `label` and `upload`
-  do. They had no check: any player on a server could have its OS, Java version, heap, CPU and mod list printed,
-  and `results` reads and parses every result file each time it is run. In singleplayer they need a world with
-  cheats on, which the benchmark world is.
+
+- `/mcmark status`, `results`, `mods` and `env` need operator level 2, like the other commands. Players on a server can no longer read its computer's details.
 
 ## [0.1.0] - 2026-07-19 (benchmark spec 1.0.0, result schema 1)
 
 ### Added
-- Deterministic 8-phase benchmark suite: warmup, idle tick, chunk generation, entity stress,
-  item stress, redstone, fluids, client render (FPS).
-- One-click official benchmark world creation from the title screen; auto-start on load.
-- Composite scoring (overall / server / client) against fixed spec-1.0.0 reference baselines.
-- Standard-run flag system (seed, suite, video settings, interference, player count, ...).
-- Performance-mod detection with PURE/OPTIMIZED classification and category breakdown.
-- Environment fingerprint (OS/CPU/GPU/Java/JVM args/settings) and full mod list in results.
-- Local JSON result store with tamper-evidence hashing; /mcmark command suite; progress HUD;
-  results browser screen.
-- Upload client for the future MCMark leaderboard (disabled until the website launches).
+
+- A benchmark with eight tests, started from the title screen in a new world.
+- An overall, server and client score, saved as a JSON file with your computer's details and mod list.
+- Performance mods are recognized, and runs with them are marked as optimized.
+- `/mcmark` commands and a progress display.
